@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="fast." />
+  <link rel="apple-touch-icon" href="fasting.png">
+  <title>fast.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #1a1a1a;
+      --bg: #fafaf8;
+      --soft: #f5f4f1;
+      --border: #e8e6e1;
+      --muted: #9e9c96;
+      --success: #3d7a5a;
+      --warn: #c97a2a;
+      --white: #ffffff;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--accent);
+      font-family: 'Lora', Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+
+    #app {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* HEADER */
+    .header {
+      padding: calc(var(--safe-top) + 16px) 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .date-badge { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+    /* NAV */
+    .nav {
+      display: flex;
+      padding: 14px 24px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 0;
+    }
+    .nav-btn {
+      background: none; border: none; padding: 8px 0; margin-right: 24px;
+      font-size: 12px; font-family: 'DM Mono', monospace; letter-spacing: 0.05em;
+      cursor: pointer; color: var(--muted);
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+      text-transform: uppercase;
+    }
+    .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* CONTENT */
+    .content {
+      flex: 1;
+      padding: 24px 24px calc(var(--safe-bottom) + 32px);
+      overflow-y: auto;
+    }
+
+    /* CIRCLE */
+    .circle-wrap { display: flex; justify-content: center; margin: 8px 0 24px; }
+
+    /* BUTTONS */
+    .btn {
+      width: 100%; padding: 17px; border-radius: 14px;
+      font-size: 15px; font-family: 'Lora', Georgia, serif;
+      cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+    .btn:active { transform: scale(0.98); opacity: 0.85; }
+    .btn-primary { background: var(--accent); color: white; border: none; }
+    .btn-secondary { background: white; color: var(--accent); border: 1.5px solid var(--border); }
+    .btn-ghost { background: var(--soft); color: var(--muted); border: none; }
+    .btn-danger { background: #c0392b; color: white; border: none; }
+    .btn + .btn { margin-top: 10px; }
+
+    /* CHIP ROW */
+    .chip-row { display: flex; gap: 8px; }
+    .chip {
+      flex: 1; padding: 11px 0; border-radius: 10px;
+      font-size: 13px; font-family: 'DM Mono', monospace;
+      cursor: pointer; transition: all 0.15s;
+      border: 1.5px solid var(--border); background: white; color: var(--accent);
+    }
+    .chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .chip:active { transform: scale(0.96); }
+
+    /* CARD */
+    .card {
+      background: white; border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+    }
+    .card-soft {
+      background: var(--soft); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px;
+    }
+
+    /* ROW */
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .row-label { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+    .row-val { font-size: 13px; }
+
+    /* STAT CARDS */
+    .stat-grid { display: flex; gap: 12px; margin-bottom: 14px; }
+    .stat-card {
+      flex: 1; background: white; border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 12px; text-align: center;
+    }
+    .stat-card.green { background: #f0f7f3; border-color: #b8ddc9; }
+    .stat-val { font-size: 26px; font-weight: 700; }
+    .stat-val.green-text { color: var(--success); }
+    .stat-label { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 4px; }
+
+    /* HISTORY ITEM */
+    .hist-item { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+    .hist-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .hist-dur { font-size: 15px; font-weight: 600; }
+    .hist-check { font-size: 12px; color: #b8d4c6; font-family: 'DM Mono', monospace; margin-left: 8px; }
+    .hist-miss { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; margin-left: 8px; }
+    .hist-meta { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+    .hist-bar-bg { margin-top: 10px; background: var(--soft); border-radius: 4px; height: 4px; overflow: hidden; }
+    .hist-bar { height: 100%; border-radius: 4px; transition: width 0.3s; }
+
+    .icon-btn {
+      background: none; border: 1px solid var(--border); border-radius: 8px;
+      width: 30px; height: 30px; cursor: pointer; font-size: 14px; color: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .icon-btn:active { background: var(--soft); }
+    .icon-btns { display: flex; gap: 6px; }
+
+    /* INPUTS */
+    .field-label {
+      font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .field-group { margin-bottom: 18px; }
+    input[type="datetime-local"] {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1.5px solid var(--border); font-size: 15px;
+      font-family: 'DM Mono', monospace; background: white;
+      color: var(--accent); outline: none;
+      -webkit-appearance: none;
+    }
+    input[type="datetime-local"]:focus { border-color: var(--accent); }
+
+    /* DURATION PREVIEW */
+    .dur-preview {
+      border-radius: 10px; padding: 12px 14px; margin-bottom: 20px; font-size: 13px;
+      font-family: 'DM Mono', monospace;
+    }
+    .dur-preview.ok { background: #f0f7f3; color: var(--success); }
+    .dur-preview.miss { background: var(--soft); color: var(--muted); }
+    .dur-preview.err { color: var(--warn); background: #fdf6ed; }
+
+    /* EMPTY */
+    .empty { text-align: center; padding: 56px 0; }
+    .empty-icon { font-size: 52px; opacity: 0.1; margin-bottom: 14px; }
+    .empty-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .empty-sub { font-size: 14px; color: var(--muted); }
+
+    /* CHART */
+    .chart-legend { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; justify-content: center;
+      z-index: 200; animation: fadeIn 0.15s ease;
+    }
+    .modal-box {
+      background: white; border-radius: 20px 20px 0 0;
+      padding: 24px 24px calc(var(--safe-bottom) + 28px);
+      width: 100%; max-width: 430px;
+      animation: slideUp 0.2s ease;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .modal-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(40px); } to { transform: translateY(0); } }
+
+    /* SECTION TITLE */
+    .section-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+    .section-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .small-btn {
+      background: var(--accent); color: white; border: none; border-radius: 8px;
+      padding: 7px 14px; font-size: 12px; cursor: pointer;
+      font-family: 'DM Mono', monospace; letter-spacing: 0.04em;
+    }
+
+    .mini-stat-grid { display: flex; gap: 12px; margin-top: 24px; }
+    .mini-stat { flex: 1; background: white; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .mini-stat-val { font-size: 20px; font-weight: 700; }
+    .mini-stat-label { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 3px; }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+
+    /* BACKUP */
+    .backup-row { display: flex; gap: 10px; margin-top: 28px; }
+    .backup-btn {
+      flex: 1; padding: 13px 8px; border-radius: 12px; font-size: 12px;
+      font-family: 'DM Mono', monospace; letter-spacing: 0.04em; cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s; text-align: center;
+    }
+    .backup-btn:active { transform: scale(0.97); opacity: 0.8; }
+    .backup-export { background: var(--soft); color: var(--accent); border: 1.5px solid var(--border); }
+    .backup-import { background: white; color: var(--accent); border: 1.5px solid var(--border); }
+    .backup-label { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; text-align: center; margin-top: 10px; }
+    .toast {
+      position: fixed; bottom: calc(var(--safe-bottom) + 24px); left: 50%; transform: translateX(-50%);
+      background: var(--accent); color: white; padding: 10px 20px; border-radius: 20px;
+      font-size: 13px; font-family: 'DM Mono', monospace; z-index: 300;
+      animation: toastIn 0.2s ease; white-space: nowrap;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(8px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+    /* hide sections */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* active fast details split */
+    .detail-row { display: flex; gap: 16px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .detail-col .detail-lbl { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 3px; text-transform: uppercase; }
+    .detail-col .detail-val { font-size: 15px; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="logo">fast.</span>
+    <span class="date-badge" id="date-badge"></span>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="nav-btn active" data-view="home">Home</button>
+    <button class="nav-btn" data-view="history">History</button>
+    <button class="nav-btn" data-view="stats">Stats</button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- HOME VIEW -->
+    <div class="view active" id="view-home">
+
+      <!-- Active fast -->
+      <div id="active-fast-ui" style="display:none">
+        <div class="circle-wrap">
+          <svg id="progress-svg" width="220" height="220" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="96" fill="none" stroke="#e8e6e1" stroke-width="8"/>
+            <path id="progress-arc" fill="none" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+            <text id="circle-time" x="110" y="100" text-anchor="middle" font-size="34" font-family="Lora,Georgia,serif" font-weight="700" fill="#1a1a1a">0h 0m</text>
+            <text id="circle-sub" x="110" y="124" text-anchor="middle" font-size="12" font-family="'DM Mono',monospace" fill="#9e9c96">of 16h target</text>
+            <text id="circle-pct" x="110" y="146" text-anchor="middle" font-size="11" font-family="'DM Mono',monospace" fill="#9e9c96">0%</text>
+          </svg>
+        </div>
+
+        <div class="card-soft">
+          <div class="row"><span class="row-label">STARTED</span><span class="row-val" id="af-start">–</span></div>
+          <div class="row" style="margin-bottom:0"><span class="row-label">END</span><span class="row-val" id="af-break">–</span></div>
+          <div class="detail-row">
+            <div class="detail-col"><div class="detail-lbl">Target</div><div class="detail-val" id="af-target">16h</div></div>
+            <div class="detail-col"><div class="detail-lbl">Remaining</div><div class="detail-val" id="af-remaining">–</div></div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">Adjust target</div>
+          <div class="chip-row" id="active-chips">
+            <button class="chip" data-h="14">14h</button>
+            <button class="chip active" data-h="16">16h</button>
+            <button class="chip" data-h="18">18h</button>
+            <button class="chip" data-h="20">20h</button>
+            <button class="chip" data-h="24">24h</button>
+          </div>
+        </div>
+
+        <button class="btn btn-secondary" id="end-fast-btn">End fast</button>
+      </div>
+
+      <!-- No active fast -->
+      <div id="no-fast-ui">
+        <div class="empty">
+          <div class="empty-icon">◎</div>
+          <div class="empty-title">Not fasting</div>
+          <div class="empty-sub">Start a new fast or log a past one</div>
+        </div>
+        <button class="btn btn-primary" id="start-fast-btn">Start 16:8 fast</button>
+        <button class="btn btn-secondary" id="custom-start-btn">Set start time...</button>
+        <button class="btn btn-secondary" id="log-past-btn">Log a past fast</button>
+        <div class="mini-stat-grid" id="home-mini-stats" style="display:none">
+          <div class="mini-stat"><div class="mini-stat-val" id="mini-avg">–</div><div class="mini-stat-label">avg fast</div></div>
+          <div class="mini-stat"><div class="mini-stat-val" id="mini-pct">–</div><div class="mini-stat-label">target hit</div></div>
+          <div class="mini-stat"><div class="mini-stat-val" id="mini-count">0</div><div class="mini-stat-label">this month</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- LOG VIEW -->
+    <div class="view" id="view-log">
+      <div class="section-title" id="log-title">Log a fast</div>
+
+      <div class="field-group">
+        <div class="field-label">Target duration</div>
+        <div class="chip-row" id="log-chips">
+          <button class="chip" data-h="14">14h</button>
+          <button class="chip active" data-h="16">16h</button>
+          <button class="chip" data-h="18">18h</button>
+          <button class="chip" data-h="20">20h</button>
+          <button class="chip" data-h="24">24h</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Start time</div>
+        <input type="datetime-local" id="log-start" />
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">End time</div>
+        <input type="datetime-local" id="log-end" />
+      </div>
+
+      <div id="dur-preview" class="dur-preview miss" style="display:none"></div>
+
+      <button class="btn btn-primary" id="save-fast-btn">Save fast</button>
+      <button class="btn btn-ghost" id="cancel-log-btn">Cancel</button>
+    </div>
+
+    <!-- HISTORY VIEW -->
+    <div class="view" id="view-history">
+      <div class="section-row">
+        <div class="section-title" style="margin-bottom:0">History</div>
+        <button class="small-btn" id="history-log-btn">+ Log</button>
+      </div>
+      <div id="history-list"></div>
+    </div>
+
+    <!-- STATS VIEW -->
+    <div class="view" id="view-stats">
+      <div class="section-title">Stats</div>
+      <div id="stats-empty" style="display:none">
+        <div class="empty">
+          <div class="empty-icon">◎</div>
+          <div class="empty-sub">Log some fasts to see your stats</div>
+        </div>
+        <div class="backup-row">
+          <button class="backup-btn backup-export" id="export-btn-empty">⬇ Export history</button>
+          <button class="backup-btn backup-import" id="import-btn-empty">⬆ Import history</button>
+        </div>
+        <div class="backup-label">Save a backup to your iPhone or restore from one</div>
+      </div>
+      <div id="stats-content" style="display:none">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-val" id="stat-avg">–</div><div class="stat-label">Average fast</div></div>
+          <div class="stat-card" id="stat-pct-card"><div class="stat-val" id="stat-pct">–</div><div class="stat-label">Target achieved</div></div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-val" id="stat-count">–</div><div class="stat-label">This month</div></div>
+          <div class="stat-card"><div class="stat-val" id="stat-longest">–</div><div class="stat-label">Longest fast</div></div>
+        </div>
+        <div class="field-label" style="margin-top:8px">SUCCESS RATE</div>
+        <div style="display:flex; justify-content:center; margin:20px 0">
+          <svg id="pie-chart" width="140" height="140" viewBox="0 0 140 140"></svg>
+        </div>
+        <div class="chart-legend" style="text-align:center">
+          <span style="color:#b8d4c6">■</span> Target reached · 
+          <span style="color:#d9c4b8">■</span> Short
+        </div>
+
+        <div class="backup-row">
+          <button class="backup-btn backup-export" id="export-btn">⬇ Export history</button>
+          <button class="backup-btn backup-import" id="import-btn">⬆ Import history</button>
+        </div>
+        <div class="backup-label">Save a backup to your iPhone or restore from one</div>
+        <input type="file" id="import-file" accept=".json" style="display:none" />
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end app -->
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="delete-modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title">Delete this fast?</div>
+    <div class="modal-sub">This cannot be undone.</div>
+    <button class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+    <button class="btn btn-ghost" id="cancel-delete-btn">Cancel</button>
+  </div>
+</div>
+
+<!-- CUSTOM START MODAL -->
+<div class="modal-overlay" id="custom-start-modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title">Start a fast</div>
+    <div class="modal-sub">Set when your fast began</div>
+    
+    <div class="field-group">
+      <div class="field-label">Target duration</div>
+      <div class="chip-row" id="custom-start-chips">
+        <button class="chip" data-h="14">14h</button>
+        <button class="chip active" data-h="16">16h</button>
+        <button class="chip" data-h="18">18h</button>
+        <button class="chip" data-h="20">20h</button>
+        <button class="chip" data-h="24">24h</button>
+      </div>
+    </div>
+
+    <div class="field-group" style="margin-bottom:24px">
+      <div class="field-label">Start time</div>
+      <input type="datetime-local" id="custom-start-time" />
+    </div>
+
+    <button class="btn btn-primary" id="confirm-custom-start-btn">Start fast</button>
+    <button class="btn btn-ghost" id="cancel-custom-start-btn">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ── Storage ──────────────────────────────────────────────────
+const STORAGE_KEY = 'fast_tracker_v1';
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { fasts: [], activeFast: null }; }
+  catch { return { fasts: [], activeFast: null }; }
+}
+function save(data) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+}
+
+let db = load();
+let deleteTargetId = null;
+let editId = null;
+let logTargetHours = 16;
+let ticker = null;
+
+// ── Helpers ───────────────────────────────────────────────────
+function fmtDur(ms, short) {
+  if (!ms || ms <= 0) return short ? '–' : '0h 0m';
+  const m = Math.floor(ms / 60000);
+  const h = Math.floor(m / 60), min = m % 60;
+  if (short && h > 0) return `${h}h ${min}m`;
+  if (short) return `${min}m`;
+  return `${h}h ${min}m`;
+}
+function toLocalISO(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function describeArc(cx, cy, r, startDeg, endDeg) {
+  const rad = d => d * Math.PI / 180;
+  const x1 = cx + r * Math.cos(rad(startDeg)), y1 = cy + r * Math.sin(rad(startDeg));
+  const x2 = cx + r * Math.cos(rad(endDeg)),   y2 = cy + r * Math.sin(rad(endDeg));
+  const large = (endDeg - startDeg) > 180 ? 1 : 0;
+  return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
+}
+function completedFasts() { return db.fasts.filter(f => f.endTime); }
+
+// ── Date badge ────────────────────────────────────────────────
+document.getElementById('date-badge').textContent =
+  new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+
+// ── Nav ───────────────────────────────────────────────────────
+let currentView = 'home';
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
+  if (v === 'history') renderHistory();
+  if (v === 'stats') renderStats();
+  if (v === 'home') renderHome();
+}
+
+// ── Home ──────────────────────────────────────────────────────
+function renderHome() {
+  const af = db.activeFast;
+  document.getElementById('active-fast-ui').style.display = af ? 'block' : 'none';
+  document.getElementById('no-fast-ui').style.display = af ? 'none' : 'block';
+  if (af) {
+    syncActiveChips(af.targetHours);
+    updateTimer();
+  } else {
+    const cf = completedFasts();
+    const mini = document.getElementById('home-mini-stats');
+    if (cf.length > 0) {
+      mini.style.display = 'flex';
+      const avg = cf.reduce((s,f) => s + (f.endTime - f.startTime), 0) / cf.length;
+      
+      // This month stats
+      const now = new Date();
+      const thisMonth = now.getMonth();
+      const thisYear = now.getFullYear();
+      const daysInMonth = new Date(thisYear, thisMonth + 1, 0).getDate();
+      const thisMonthFasts = cf.filter(f => {
+        const d = new Date(f.startTime);
+        return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+      });
+      const uniqueDays = new Set(thisMonthFasts.map(f => new Date(f.startTime).toISOString().split('T')[0]));
+      const pct = thisMonthFasts.length > 0 
+        ? Math.round(thisMonthFasts.filter(f => (f.endTime - f.startTime) >= f.targetHours * 3600000).length / thisMonthFasts.length * 100)
+        : 0;
+      
+      document.getElementById('mini-avg').textContent = fmtDur(avg, true);
+      document.getElementById('mini-pct').textContent = pct + '%';
+      document.getElementById('mini-count').textContent = uniqueDays.size + '/' + daysInMonth;
+    } else {
+      mini.style.display = 'none';
+    }
+  }
+}
+
+function updateTimer() {
+  const af = db.activeFast;
+  if (!af) return;
+  const elapsed = Date.now() - af.startTime;
+  const target = af.targetHours * 3600000;
+  const progress = Math.min(elapsed / target, 1);
+  const over = elapsed >= target;
+  const remaining = target - elapsed;
+
+  // SVG
+  document.getElementById('circle-time').textContent = fmtDur(elapsed);
+  document.getElementById('circle-sub').textContent = over ? '✓ goal reached' : `of ${af.targetHours}h target`;
+  document.getElementById('circle-pct').textContent = Math.round(progress * 100) + '%';
+
+  const arc = document.getElementById('progress-arc');
+  const circle = arc.previousElementSibling;
+  if (progress <= 0) {
+    arc.setAttribute('d', '');
+  } else if (progress >= 1) {
+    arc.setAttribute('d', '');
+    circle.setAttribute('stroke', '#3d7a5a');
+  } else {
+    circle.setAttribute('stroke', '#e8e6e1');
+    arc.setAttribute('stroke', over ? '#3d7a5a' : '#1a1a1a');
+    const endAngle = -90 + 360 * progress;
+    arc.setAttribute('d', describeArc(110, 110, 96, -90, endAngle));
+  }
+
+  // Details
+  document.getElementById('af-start').textContent =
+    new Date(af.startTime).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  document.getElementById('af-break').textContent =
+    new Date(af.startTime + target).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  document.getElementById('af-target').textContent = af.targetHours + 'h';
+  document.getElementById('af-remaining').textContent = over ? 'Done!' : fmtDur(remaining);
+}
+
+function startTicker() {
+  stopTicker();
+  ticker = setInterval(() => { if (db.activeFast && currentView === 'home') updateTimer(); }, 10000);
+}
+function stopTicker() { if (ticker) { clearInterval(ticker); ticker = null; } }
+
+// Start fast
+document.getElementById('start-fast-btn').addEventListener('click', () => {
+  db.activeFast = { id: Date.now().toString(), targetHours: 16, startTime: Date.now(), endTime: null };
+  save(db); renderHome(); startTicker();
+});
+
+// End fast
+document.getElementById('end-fast-btn').addEventListener('click', () => {
+  if (!db.activeFast) return;
+  const completed = { ...db.activeFast, endTime: Date.now() };
+  db.fasts.unshift(completed);
+  db.activeFast = null;
+  save(db); stopTicker(); renderHome();
+});
+
+// Active target chips
+document.getElementById('active-chips').addEventListener('click', e => {
+  const h = parseInt(e.target.dataset.h);
+  if (!h || !db.activeFast) return;
+  db.activeFast.targetHours = h;
+  save(db); syncActiveChips(h); updateTimer();
+});
+function syncActiveChips(h) {
+  document.querySelectorAll('#active-chips .chip').forEach(c => c.classList.toggle('active', parseInt(c.dataset.h) === h));
+}
+
+// Log past
+document.getElementById('log-past-btn').addEventListener('click', openLog);
+
+// ── Log view ──────────────────────────────────────────────────
+function openLog(id) {
+  editId = id || null;
+  logTargetHours = 16;
+  let start = Date.now() - 16 * 3600000;
+  let end = Date.now();
+  if (editId) {
+    const f = db.fasts.find(x => x.id === editId);
+    if (f) { logTargetHours = f.targetHours; start = f.startTime; end = f.endTime; }
+    document.getElementById('log-title').textContent = 'Edit fast';
+    document.getElementById('save-fast-btn').textContent = 'Save changes';
+  } else {
+    document.getElementById('log-title').textContent = 'Log a fast';
+    document.getElementById('save-fast-btn').textContent = 'Save fast';
+  }
+  syncLogChips(logTargetHours);
+  document.getElementById('log-start').value = toLocalISO(start);
+  document.getElementById('log-end').value = toLocalISO(end);
+  updateDurPreview();
+  switchView('log');
+}
+
+document.getElementById('log-chips').addEventListener('click', e => {
+  const h = parseInt(e.target.dataset.h);
+  if (!h) return;
+  logTargetHours = h;
+  syncLogChips(h);
+  updateDurPreview();
+});
+function syncLogChips(h) {
+  document.querySelectorAll('#log-chips .chip').forEach(c => c.classList.toggle('active', parseInt(c.dataset.h) === h));
+}
+
+['log-start','log-end'].forEach(id => document.getElementById(id).addEventListener('change', updateDurPreview));
+
+function updateDurPreview() {
+  const s = new Date(document.getElementById('log-start').value).getTime();
+  const e = new Date(document.getElementById('log-end').value).getTime();
+  const el = document.getElementById('dur-preview');
+  if (!s || !e) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  if (e <= s) { el.className = 'dur-preview err'; el.textContent = 'End must be after start'; return; }
+  const dur = e - s;
+  const achieved = dur >= logTargetHours * 3600000;
+  el.className = 'dur-preview ' + (achieved ? 'ok' : 'miss');
+  if (achieved) el.textContent = '✓ Duration: ' + fmtDur(dur) + ' — target reached';
+  else el.textContent = 'Duration: ' + fmtDur(dur) + ' (' + fmtDur(logTargetHours * 3600000 - dur) + ' short)';
+}
+
+document.getElementById('save-fast-btn').addEventListener('click', () => {
+  const start = new Date(document.getElementById('log-start').value).getTime();
+  const end   = new Date(document.getElementById('log-end').value).getTime();
+  if (!start || !end || end <= start) return;
+  if (editId) {
+    db.fasts = db.fasts.map(f => f.id === editId ? { ...f, targetHours: logTargetHours, startTime: start, endTime: end } : f);
+    editId = null;
+  } else {
+    db.fasts.unshift({ id: Date.now().toString(), targetHours: logTargetHours, startTime: start, endTime: end });
+  }
+  save(db);
+  switchView('history');
+});
+
+document.getElementById('cancel-log-btn').addEventListener('click', () => {
+  editId = null;
+  switchView(editId ? 'history' : 'history');
+});
+
+document.getElementById('history-log-btn').addEventListener('click', () => openLog());
+
+// ── History ───────────────────────────────────────────────────
+function renderHistory() {
+  const cf = completedFasts();
+  const list = document.getElementById('history-list');
+  if (cf.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">◎</div><div class="empty-sub">No fasts logged yet</div></div>';
+    return;
+  }
+  list.innerHTML = cf.map(f => {
+    const dur = f.endTime - f.startTime;
+    const achieved = dur >= f.targetHours * 3600000;
+    const pct = Math.min(dur / (f.targetHours * 3600000), 1) * 100;
+    const dateStr = new Date(f.startTime).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+    const startStr = new Date(f.startTime).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+    const endStr   = new Date(f.endTime).toLocaleTimeString('en-GB',   { hour:'2-digit', minute:'2-digit' });
+    return `
+      <div class="hist-item">
+        <div class="hist-top">
+          <div>
+            <div class="hist-dur">${fmtDur(dur)}<span class="${achieved ? 'hist-check' : 'hist-miss'}">${achieved ? '✓' : '/' + f.targetHours + 'h'}</span></div>
+            <div class="hist-meta">${dateStr} · ${startStr} → ${endStr}</div>
+          </div>
+          <div class="icon-btns">
+            <button class="icon-btn" onclick="openLog('${f.id}')">✎</button>
+            <button class="icon-btn" onclick="openDeleteModal('${f.id}')">✕</button>
+          </div>
+        </div>
+        <div class="hist-bar-bg"><div class="hist-bar" style="width:${pct}%;background:${achieved ? '#b8d4c6' : '#1a1a1a'}"></div></div>
+      </div>`;
+  }).join('');
+}
+
+// ── Stats ─────────────────────────────────────────────────────
+function renderStats() {
+  const cf = completedFasts();
+  document.getElementById('stats-empty').style.display   = cf.length === 0 ? 'block' : 'none';
+  document.getElementById('stats-content').style.display = cf.length === 0 ? 'none'  : 'block';
+  if (cf.length === 0) return;
+
+  const avg = cf.reduce((s,f) => s + (f.endTime - f.startTime), 0) / cf.length;
+  const longest = Math.max(...cf.map(f => f.endTime - f.startTime));
+
+  // This month: unique days with fasts
+  const now = new Date();
+  const thisMonth = now.getMonth();
+  const thisYear = now.getFullYear();
+  const daysInMonth = new Date(thisYear, thisMonth + 1, 0).getDate();
+  
+  const thisMonthFasts = cf.filter(f => {
+    const d = new Date(f.startTime);
+    return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+  });
+  
+  const uniqueDays = new Set(thisMonthFasts.map(f => {
+    const d = new Date(f.startTime);
+    return d.toISOString().split('T')[0]; // YYYY-MM-DD
+  }));
+  
+  const daysFasted = uniqueDays.size;
+  
+  // Target achieved % for this month only
+  const pct = thisMonthFasts.length > 0 
+    ? Math.round(thisMonthFasts.filter(f => (f.endTime - f.startTime) >= f.targetHours * 3600000).length / thisMonthFasts.length * 100)
+    : 0;
+
+  document.getElementById('stat-avg').textContent = fmtDur(avg, true);
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('stat-count').textContent = daysFasted + '/' + daysInMonth;
+  document.getElementById('stat-longest').textContent = fmtDur(longest, true);
+
+  const pctCard = document.getElementById('stat-pct-card');
+  pctCard.className = 'stat-card' + (pct >= 75 ? ' green' : '');
+  document.getElementById('stat-pct').className = 'stat-val' + (pct >= 75 ? ' green-text' : '');
+
+  // Pie chart
+  const achieved = cf.filter(f => (f.endTime - f.startTime) >= f.targetHours * 3600000).length;
+  const missed = cf.length - achieved;
+  const achievedPct = achieved / cf.length;
+  const missedPct = missed / cf.length;
+  
+  const pie = document.getElementById('pie-chart');
+  if (cf.length === 0) {
+    pie.innerHTML = '';
+  } else if (achieved === 0) {
+    // All missed - full circle
+    pie.innerHTML = '<circle cx="70" cy="70" r="60" fill="#d9c4b8"/>';
+  } else if (missed === 0) {
+    // All achieved - full circle
+    pie.innerHTML = '<circle cx="70" cy="70" r="60" fill="#b8d4c6"/>';
+  } else {
+    // Draw pie slices
+    const angle1 = achievedPct * 360;
+    const angle2 = 360;
+    const rad = d => (d - 90) * Math.PI / 180;
+    
+    const x1 = 70 + 60 * Math.cos(rad(0));
+    const y1 = 70 + 60 * Math.sin(rad(0));
+    const x2 = 70 + 60 * Math.cos(rad(angle1));
+    const y2 = 70 + 60 * Math.sin(rad(angle1));
+    
+    const largeArc = angle1 > 180 ? 1 : 0;
+    
+    pie.innerHTML = `
+      <path d="M 70 70 L ${x1} ${y1} A 60 60 0 ${largeArc} 1 ${x2} ${y2} Z" fill="#b8d4c6"/>
+      <path d="M 70 70 L ${x2} ${y2} A 60 60 0 ${1 - largeArc} 1 ${x1} ${y1} Z" fill="#d9c4b8"/>
+      <circle cx="70" cy="70" r="38" fill="#fafaf8"/>
+      <text x="70" y="75" text-anchor="middle" font-size="24" font-weight="700" font-family="Lora,Georgia,serif" fill="#1a1a1a">${Math.round(achievedPct * 100)}%</text>
+    `;
+  }
+}
+
+// ── Delete ────────────────────────────────────────────────────
+function openDeleteModal(id) {
+  deleteTargetId = id;
+  document.getElementById('delete-modal').style.display = 'flex';
+}
+document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+  deleteTargetId = null;
+  document.getElementById('delete-modal').style.display = 'none';
+});
+document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+  if (!deleteTargetId) return;
+  db.fasts = db.fasts.filter(f => f.id !== deleteTargetId);
+  save(db);
+  deleteTargetId = null;
+  document.getElementById('delete-modal').style.display = 'none';
+  renderHistory();
+  renderHome();
+});
+document.getElementById('delete-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('delete-modal')) {
+    deleteTargetId = null;
+    document.getElementById('delete-modal').style.display = 'none';
+  }
+});
+
+// ── Custom start time ─────────────────────────────────────────
+let customStartTargetHours = 16;
+
+document.getElementById('custom-start-btn').addEventListener('click', () => {
+  customStartTargetHours = 16;
+  syncCustomStartChips(16);
+  // Default to 1 hour ago
+  document.getElementById('custom-start-time').value = toLocalISO(Date.now() - 3600000);
+  document.getElementById('custom-start-modal').style.display = 'flex';
+});
+
+document.getElementById('custom-start-chips').addEventListener('click', e => {
+  const h = parseInt(e.target.dataset.h);
+  if (!h) return;
+  customStartTargetHours = h;
+  syncCustomStartChips(h);
+});
+
+function syncCustomStartChips(h) {
+  document.querySelectorAll('#custom-start-chips .chip').forEach(c => 
+    c.classList.toggle('active', parseInt(c.dataset.h) === h)
+  );
+}
+
+document.getElementById('confirm-custom-start-btn').addEventListener('click', () => {
+  const startTime = new Date(document.getElementById('custom-start-time').value).getTime();
+  if (!startTime || isNaN(startTime)) return;
+  db.activeFast = { 
+    id: Date.now().toString(), 
+    targetHours: customStartTargetHours, 
+    startTime: startTime, 
+    endTime: null 
+  };
+  save(db);
+  document.getElementById('custom-start-modal').style.display = 'none';
+  renderHome();
+  startTicker();
+});
+
+document.getElementById('cancel-custom-start-btn').addEventListener('click', () => {
+  document.getElementById('custom-start-modal').style.display = 'none';
+});
+
+document.getElementById('custom-start-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('custom-start-modal')) {
+    document.getElementById('custom-start-modal').style.display = 'none';
+  }
+});
+
+// ── Export / Import ──────────────────────────────────────────
+function exportHistory() {
+  const cf = completedFasts();
+  if (cf.length === 0) { showToast('No fasts to export'); return; }
+  const payload = JSON.stringify({ version: 1, exported: new Date().toISOString(), fasts: cf }, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'fast-history-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('History exported ✓');
+}
+
+function importHistory(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const imported = (data.fasts || data).filter(f => f.id && f.startTime && f.endTime);
+      if (imported.length === 0) { showToast('No valid fasts found'); return; }
+      // Merge: keep existing, add any new ones by id
+      const existingIds = new Set(db.fasts.map(f => f.id));
+      const newFasts = imported.filter(f => !existingIds.has(f.id));
+      db.fasts = [...db.fasts, ...newFasts].sort((a,b) => b.startTime - a.startTime);
+      save(db);
+      renderHome();
+      renderStats();
+      showToast(newFasts.length + ' fast' + (newFasts.length !== 1 ? 's' : '') + ' imported ✓');
+    } catch { showToast('Invalid file'); }
+  };
+  reader.readAsText(file);
+}
+
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// Wire up export/import buttons (both filled and empty state)
+['export-btn','export-btn-empty'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', exportHistory);
+});
+
+const importFile = document.getElementById('import-file');
+['import-btn','import-btn-empty'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', () => importFile.click());
+});
+importFile.addEventListener('change', e => {
+  importHistory(e.target.files[0]);
+  e.target.value = ''; // reset so same file can be re-imported
+});
+
+// ── Init ──────────────────────────────────────────────────────
+renderHome();
+if (db.activeFast) startTicker();
+</script>
+</body>
+</html>
